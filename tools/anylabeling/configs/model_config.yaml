@@ -1,7 +1,7 @@
 type: yolov8
 name: my_ball_model
 display_name: My Custom YOLO Model
-model_path: "../models/detection.onnx"
+model_path: "../models/detection_simplified.onnx"
 stride: 32
 nc: 6
 classes:

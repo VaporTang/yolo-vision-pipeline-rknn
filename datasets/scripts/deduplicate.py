@@ -313,6 +313,7 @@ def launch_gui(groups, hashes, args, images_root, labels_root, src):
             QListWidget,
             QListWidgetItem,
             QMainWindow,
+            QMenu,
             QMessageBox,
             QPushButton,
             QSizePolicy,
@@ -360,6 +361,10 @@ def launch_gui(groups, hashes, args, images_root, labels_root, src):
             self.image_list = QListWidget()
             self.image_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
             self.image_list.currentRowChanged.connect(self.on_image_selected)
+            self.image_list.setContextMenuPolicy(Qt.CustomContextMenu)
+            self.image_list.customContextMenuRequested.connect(
+                self.on_image_context_menu
+            )
             right.addWidget(self.image_list, 2)
 
             decision_row = QHBoxLayout()
@@ -534,6 +539,90 @@ def launch_gui(groups, hashes, args, images_root, labels_root, src):
                 self.preview.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation
             )
             self.preview.setPixmap(scaled)
+
+        def on_image_context_menu(self, pos):
+            item = self.image_list.itemAt(pos)
+            if not item:
+                return
+            path = item.data(Qt.UserRole)
+            if not path:
+                return
+            selected = self.selected_paths()
+            if path not in selected:
+                selected = [path]
+            menu = QMenu(self.image_list)
+            remove_action = menu.addAction("Move to dst (Remove)")
+            action = menu.exec(self.image_list.mapToGlobal(pos))
+            if action == remove_action:
+                self.remove_images_from_group(selected)
+
+        def remove_image_from_group(self, path):
+            self.remove_images_from_group([path])
+
+        def remove_images_from_group(self, paths):
+            if not self.groups:
+                return
+            group_index = self.current_group_index
+            group = self.groups[group_index]
+            if not group:
+                return
+
+            paths_to_remove = [p for p in paths if p in group]
+            if not paths_to_remove:
+                return
+
+            for path in paths_to_remove:
+                if args.dry_run:
+                    print(f"[dry-run] move to dst (remove): {path}")
+                else:
+                    rel_path = os.path.relpath(path, src)
+                    target_img = os.path.join(args.dst, rel_path)
+                    ensure_dir(os.path.dirname(target_img))
+                    shutil.move(path, target_img)
+
+                    label = corresponding_label(
+                        path, images_root=images_root, labels_root=labels_root
+                    )
+                    if label:
+                        rel_label = os.path.relpath(label, src)
+                        target_label = os.path.join(args.dst, rel_label)
+                        ensure_dir(os.path.dirname(target_label))
+                        shutil.move(label, target_label)
+
+                group.remove(path)
+                self.hashes.pop(path, None)
+                self.decisions.get(group_index, {}).pop(path, None)
+
+            if not group:
+                self.groups.pop(group_index)
+                self.decisions.pop(group_index, None)
+                self.selections.pop(group_index, None)
+                self.group_list.takeItem(group_index)
+                for i in range(group_index + 1, len(self.groups) + 1):
+                    if i in self.decisions:
+                        self.decisions[i - 1] = self.decisions.pop(i)
+                    if i in self.selections:
+                        self.selections[i - 1] = self.selections.pop(i)
+                if self.groups:
+                    self.group_list.setCurrentRow(
+                        min(group_index, len(self.groups) - 1)
+                    )
+                else:
+                    self.group_info.setText("Select a group")
+                    self.keep_combo.clear()
+                    self.image_list.clear()
+                    self.preview.setText("No image")
+                    self.preview.setPixmap(QPixmap())
+                return
+
+            kept = self.selections.get(group_index, group[0])
+            if kept not in group:
+                self.selections[group_index] = group[0]
+
+            item = self.group_list.item(group_index)
+            if item:
+                item.setText(f"Group {group_index + 1} ({len(group)} images)")
+            self.refresh_image_list()
 
         def on_open_selected(self):
             path = self.current_selected_path()

@@ -148,6 +148,7 @@ python datasets/scripts/deduplicate.py --src datasets/raw --dst datasets/cleanin
 ```
 
 GUI 会将相似图分组显示，并支持选择保留图后按组导出（每组包含 images/ 和 labels/）。
+此外，图片列表支持右键菜单“Move to dst (Remove)”，会立即将该图片及对应标签（若存在）移动到 `--dst` 目录。
 
 #### 参数说明
 
@@ -777,5 +778,5 @@ pip uninstall -y package_name
 
 ---
 
-**最后更新**：2026年5月4日
+**最后更新**：2026年5月24日
 **维护者**：VaporTang
