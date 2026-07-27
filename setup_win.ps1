@@ -1,4 +1,4 @@
-﻿# YOLO Vision Pipeline - Windows Setup Script
+# YOLO Vision Pipeline - Windows Setup Script
 # 此脚本用于配置 YOLOv8 训练和 ONNX 导出的 Conda 环境
 
 $ErrorActionPreference = 'Stop'
@@ -96,8 +96,9 @@ InstallSharedDeps $exportEnvName
 Write-Host "Setting up official Ultralytics YOLO for '$trainEnvName'..." -ForegroundColor Cyan
 $officialYoloDir = Join-Path $thirdPartyDir "ultralytics"
 
-if (-not (Test-Path $officialYoloDir -PathType Container)) {
+if (-not (Test-Path (Join-Path $officialYoloDir ".git") -PathType Container)) {
     Write-Host "  Cloning ultralytics..." -ForegroundColor Cyan
+    if (Test-Path $officialYoloDir) { Remove-Item -Recurse -Force $officialYoloDir }
     if (-not (Test-Path $thirdPartyDir)) { New-Item -ItemType Directory -Force -Path $thirdPartyDir | Out-Null }
     Push-Location $thirdPartyDir
     try {
@@ -126,8 +127,9 @@ Write-Host "✅ Official YOLO installed`n" -ForegroundColor Green
 Write-Host "Setting up Rockchip-customized YOLOv8..." -ForegroundColor Cyan
 $yoloDir = Join-Path $thirdPartyDir "ultralytics_yolov8"
 
-if (-not (Test-Path $yoloDir -PathType Container)) {
+if (-not (Test-Path (Join-Path $yoloDir ".git") -PathType Container)) {
     Write-Host "  Cloning ultralytics_yolov8..." -ForegroundColor Cyan
+    if (Test-Path $yoloDir) { Remove-Item -Recurse -Force $yoloDir }
     if (-not (Test-Path $thirdPartyDir)) { New-Item -ItemType Directory -Force -Path $thirdPartyDir | Out-Null }
     Push-Location $thirdPartyDir
     try {
@@ -157,8 +159,9 @@ Write-Host "✅ Rockchip YOLOv8 installed`n" -ForegroundColor Green
 Write-Host "Setting up X-AnyLabeling with CUDA 12 GPU support..." -ForegroundColor Cyan
 $xAnyLabelingDir = Join-Path $thirdPartyDir "x-anylabeling"
 
-if (-not (Test-Path $xAnyLabelingDir -PathType Container)) {
+if (-not (Test-Path (Join-Path $xAnyLabelingDir ".git") -PathType Container)) {
     Write-Host "  Cloning X-AnyLabeling..." -ForegroundColor Cyan
+    if (Test-Path $xAnyLabelingDir) { Remove-Item -Recurse -Force $xAnyLabelingDir }
     if (-not (Test-Path $thirdPartyDir)) { New-Item -ItemType Directory -Force -Path $thirdPartyDir | Out-Null }
     Push-Location $thirdPartyDir
     try {
