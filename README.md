@@ -776,6 +776,28 @@ pip uninstall -y package_name
 - RKNN 转换必须在 Ubuntu/WSL（需要 x86_64 Linux）上执行
 - 量化处理能够显著提升 NPU 推理性能
 
+## 常见问题 (FAQ)
+
+### 1. 运行 `setup_win.ps1` 时提示 `无法将“source”项识别为 cmdlet...`
+**现象**：
+在 Windows PowerShell 运行环境配置脚本时，出现大量中文乱码，并且报错 `source : 无法将“source”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。`
+
+**原因**：
+这是典型的编码识别问题。Windows 系统自带的 PowerShell 5.1 默认使用系统 ANSI 编码（如 GBK），如果脚本被保存为不带 BOM（Byte Order Mark）的 UTF-8 编码，PowerShell 会在解析中文字符和特殊边框符号时发生字节错位，错误地把包裹字符串的英文双引号 `"` 当成乱码的一部分。这导致脚本里的普通字符串被当成了命令去执行并报错。
+
+**解决方案**：
+目前仓库中的 `setup_win.ps1` 已更新为 **UTF-8 with BOM** 格式以彻底解决此问题。如果你仍遇到此错误，请确保你的文件没有在其他编辑器中被意外转换了编码格式，或者拉取仓库的最新代码重新运行。
+
+### 2. 第三方库安装报错：找不到 `setup.py` 或 `pyproject.toml`
+**现象**：
+运行脚本执行到 `pip install -e .` 安装第三方依赖库（如 `ultralytics`）时报错，提示当前目录不是 Python 项目。
+
+**原因**：
+最常见的原因是你使用了 GitHub 的 **Download ZIP** 下载本项目，或者之前克隆环境时网络中断导致下载了一半。这种情况下 `3rdparty` 下会残留空的子模块文件夹，此时 `pip` 会去尝试安装一个空文件夹而导致报错。
+
+**解决方案**：
+删掉 `3rdparty` 目录下下载不完整的空文件夹（比如 `ultralytics`、`ultralytics_yolov8`、`x-anylabeling`），重新运行 `setup_win.ps1` 即可。最新版本的脚本已经加入了自动容错机制，能够识别并自动清理这种残缺的空目录。
+
 ---
 
 **最后更新**：2026年7月27日
