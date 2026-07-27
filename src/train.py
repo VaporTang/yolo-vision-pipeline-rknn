@@ -258,7 +258,12 @@ def main():
     results = model.train(**train_args)
 
     # Save results
-    output_dir = Path(train_args["project"]) / train_args["name"]
+    # Use dynamically generated output directory if available (handles yolo_train2, yolo_train3 etc.)
+    if hasattr(model, "trainer") and model.trainer and getattr(model.trainer, "save_dir", None):
+        output_dir = Path(model.trainer.save_dir)
+    else:
+        output_dir = Path(train_args["project"]) / train_args["name"]
+        
     best_model = output_dir / "weights" / "best.pt"
 
     if best_model.exists():
