@@ -8,16 +8,11 @@ val: valid/images # Validation images
 test: # test images (optional)
 
 # Number of classes
-nc: 6
+nc: 1
 
 # Class names
 names:
-  0: yellow_ball
-  1: blue_ball
-  2: red_ball
-  3: black_ball
-  4: blue_placement_zone
-  5: red_placement_zone
+  0: steel ball
 
 # Optional: class indices for download (used by Ultralytics)
 download: null
