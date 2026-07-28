@@ -108,7 +108,12 @@ if (-not (Test-Path (Join-Path $officialYoloDir ".git") -PathType Container)) {
     finally { Pop-Location }
 }
 else {
-    Write-Host "  ultralytics already exists" -ForegroundColor Yellow
+    Write-Host "  ultralytics already exists. Pulling latest changes..." -ForegroundColor Yellow
+    Push-Location $officialYoloDir
+    try {
+        & git pull
+    }
+    finally { Pop-Location }
 }
 
 if (-not (Test-Path $officialYoloDir -PathType Container)) { Fail "Expected repository folder $officialYoloDir not found after clone." }
@@ -139,7 +144,12 @@ if (-not (Test-Path (Join-Path $yoloDir ".git") -PathType Container)) {
     finally { Pop-Location }
 }
 else {
-    Write-Host "  ultralytics_yolov8 already exists" -ForegroundColor Yellow
+    Write-Host "  ultralytics_yolov8 already exists. Pulling latest changes..." -ForegroundColor Yellow
+    Push-Location $yoloDir
+    try {
+        & git pull
+    }
+    finally { Pop-Location }
 }
 
 # 明确进入 YOLO 目录执行本地安装
@@ -171,13 +181,32 @@ if (-not (Test-Path (Join-Path $xAnyLabelingDir ".git") -PathType Container)) {
     finally { Pop-Location }
 }
 else {
-    Write-Host "  x-anylabeling already exists" -ForegroundColor Yellow
+    Write-Host "  x-anylabeling already exists. Pulling latest changes..." -ForegroundColor Yellow
+    Push-Location $xAnyLabelingDir
+    try {
+        & git pull
+    }
+    finally { Pop-Location }
 }
 
 if (-not (Test-Path $xAnyLabelingDir -PathType Container)) { Fail "Expected repository folder $xAnyLabelingDir not found after clone." }
 
 Push-Location $xAnyLabelingDir
 try {
+    $runningApp = Get-Process -Name "xanylabeling", "anylabeling" -ErrorAction SilentlyContinue
+    if ($runningApp) {
+        Write-Host "`n  [WARNING] X-AnyLabeling is currently running!" -ForegroundColor Yellow
+        Write-Host "  To prevent installation errors, it must be closed. Force close it now? (Y/N) " -ForegroundColor Cyan -NoNewline
+        $ans = Read-Host
+        if ($ans -match '^[Yy]') {
+            $runningApp | Stop-Process -Force -ErrorAction SilentlyContinue
+            Write-Host "  ✅ Process closed." -ForegroundColor Green
+            Start-Sleep -Seconds 1
+        } else {
+            Fail "Update aborted. Please close X-AnyLabeling manually and try again."
+        }
+    }
+
     Write-Host "  Installing X-AnyLabeling with GPU extras..." -ForegroundColor Cyan
     & conda run -n $labelEnvName --no-capture-output pip install -e ".[gpu]"
     if ($LASTEXITCODE -ne 0) { Fail "Failed to install X-AnyLabeling in '$labelEnvName' (exit $LASTEXITCODE)" }
