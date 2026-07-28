@@ -798,6 +798,20 @@ pip uninstall -y package_name
 **解决方案**：
 删掉 `3rdparty` 目录下下载不完整的空文件夹（比如 `ultralytics`、`ultralytics_yolov8`、`x-anylabeling`），重新运行 `setup_win.ps1` 即可。最新版本的脚本已经加入了自动容错机制，能够识别并自动清理这种残缺的空目录。
 
+### 3. 如何更新第三方工具（如 X-AnyLabeling / Ultralytics）？
+**问题描述**：当 X-AnyLabeling 或是 Ultralytics 官方有新版本更新时，我应该怎么升级？
+
+**解决方案**：
+你只需要重新运行一遍环境配置脚本即可：
+```powershell
+.\setup_win.ps1
+```
+> [!WARNING]
+> **在运行更新脚本前，请务必完全关闭 X-AnyLabeling 软件以及任何正在运行的训练脚本！**
+> 在 Windows 系统中，如果程序正在运行，它的文件会被系统锁定。此时强行通过脚本更新依赖会导致 `pip` 报权限错误并中断安装。
+
+脚本会自动检测到已存在的仓库，并执行 `git pull` 拉取最新代码，然后再通过 `pip install -e .` 重新安装最新版本的依赖。
+
 ---
 
 **最后更新**：2026年7月28日
